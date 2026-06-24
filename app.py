@@ -40,6 +40,8 @@ print("Kelas ditemukan:", class_names)
 data_augmentation = tf.keras.Sequential([
   tf.keras.layers.RandomFlip("horizontal_and_vertical"),
   tf.keras.layers.RandomRotation(0.2),
+  tf.keras.layers.RandomZoom(0.2), # Menghadapi jarak foto yang berbeda
+  tf.keras.layers.RandomBrightness(0.2) # Menghadapi pencahayaan redup/terang
 ])
 
 # Optimasi memori
@@ -90,7 +92,7 @@ history = model.fit(
 acc = history.history['accuracy']
 val_acc = history.history['val_accuracy']
 loss = history.history['loss']
-val_loss = history.history['loss']
+val_loss = history.history['val_loss']
 
 epochs_range = range(EPOCHS)
 plt.figure(figsize=(12, 5))
@@ -131,5 +133,5 @@ def uji_gambar_lokal(path_gambar):
 # Tambahkan ini di bagian paling bawah app.py Anda
 
 print("Menyimpan model ke lokal...")
-model.save('model_freshness_guard.h5')
+model.save('model_freshness_guard.keras')
 print("Model berhasil disimpan!")

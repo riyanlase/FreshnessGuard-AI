@@ -21,7 +21,7 @@ st.markdown("""
     
     /* Box Rekomendasi Segar (Teks Hijau Gelap) */
     .box-rekomendasi { 
-        background-color: #f1f8e9; 
+        background-color: #f1f8e9;
         padding: 15px; 
         border-radius: 10px; 
         border-left: 5px solid #81c784;
@@ -61,15 +61,17 @@ class_names = ['Busuk', 'Segar']
 
 @st.cache_resource
 def load_my_model():
-    if os.path.exists('model_freshness_guard.h5'):
-        return tf.keras.models.load_model('model_freshness_guard.h5')
+    # PASTIKAN DI SINI MENGGUNAKAN .keras (bukan .h5)
+    if os.path.exists('model_freshness_guard.keras'):
+        return tf.keras.models.load_model('model_freshness_guard.keras')
     else:
         return None
 
 model = load_my_model()
 
 if model is None:
-    st.error("❌ File model 'model_freshness_guard.h5' tidak ditemukan! Silakan jalankan 'app.py' terlebih dahulu.")
+    # PASTIKAN PESAN ERRORNYA JUGA MENCARI .keras
+    st.error("❌ File model 'model_freshness_guard.keras' tidak ditemukan! Silakan jalankan 'app.py' terlebih dahulu.")
 else:
     st.success("✅ Sistem Kecerdasan Buatan Siap Digunakan!")
 
@@ -96,7 +98,9 @@ else:
     # 4. PROSES PREDIKSI & REKOMENDASI SOLUSI
     # ==========================================
     if uploaded_file is not None:
-        img = Image.open(uploaded_file)
+        # TAMBAHKAN .convert('RGB') DI BARIS INI
+        img = Image.open(uploaded_file).convert('RGB') 
+        
         st.image(img, caption="Gambar yang siap dianalisis", use_container_width=True)
         
         if st.button("🔍 Jalankan Analisis AI"):
@@ -110,37 +114,33 @@ else:
                 prediction = model.predict(x)
                 st.write("### 📊 Hasil Keputusan AI:")
                 
-                # JIKA NILAI > 0.5 BERARTI SEGAR
+                # JIKA NILAI > 0.5 BERARTI SEGAR (Mendekati nilai 1.0)
                 if prediction[0][0] > 0.5:
                     skor = prediction[0][0] * 100
                     st.success(f"✨ Hasil: **{class_names[1].upper()}** (Tingkat Keyakinan: {skor:.2f}%)")
                     st.balloons()
                     
-                    # Fitur Solusi Penyimpanan
                     st.markdown("""
                     <div class="box-rekomendasi">
                         <h4>💡 Tips Penyimpanan Agar Tetap Awet:</h4>
                         <ul>
                             <li><b>Kontrol Suhu:</b> Simpan di area lemari es khusus buah/sayur (suhu ideal 4-7°C).</li>
-                            <li><b>Pisahkan Etilen:</b> Jangan campur apel/pisang matang dengan sayuran hijau karena gas etilen mempercepat kelayuan.</li>
-                            <li><b>Hindari Kelembaban Berlebih:</b> Pastikan bahan kering sebelum disimpan agar jamur tidak tumbuh.</li>
+                            <li><b>Pisahkan Etilen:</b> Jangan campur apel/pisang matang dengan sayuran hijau.</li>
                         </ul>
                     </div>
                     """, unsafe_allow_html=True)
                 
-                # JIKA NILAI <= 0.5 BERARTI BUSUK
+                # JIKA NILAI <= 0.5 BERARTI BUSUK (Mendekati nilai 0.0)
                 else:
                     skor = (1 - prediction[0][0]) * 100
                     st.error(f"🚨 Hasil: **{class_names[0].upper()}** (Tingkat Keyakinan: {skor:.2f}%)")
                     
-                    # Fitur Solusi Food Waste
                     st.markdown("""
                     <div class="box-peringatan">
                         <h4>💡 Tips Penanganan Tindak Lanjut (Mengurangi Sampah):</h4>
                         <ul>
-                            <li><b>Jangan langsung dibuang ke TPA:</b> Pisahkan dari bahan makanan segar lain agar pembusukan tidak menular.</li>
-                            <li><b>Kompos Organik:</b> Manfaatkan buah/sayur busuk ini menjadi pupuk kompos buatan rumah untuk tanaman Anda.</li>
-                            <li><b>Bioreaktor/Maggot BSF:</b> Jika Anda memiliki peternakan mini, bahan ini sangat baik untuk pakan maggot.</li>
+                            <li><b>Jangan langsung dibuang ke TPA:</b> Pisahkan dari buah segar lain agar tidak menular.</li>
+                            <li><b>Kompos Organik:</b> Manfaatkan buah/sayur busuk ini menjadi pupuk kompos buatan rumah.</li>
                         </ul>
                     </div>
                     """, unsafe_allow_html=True)
